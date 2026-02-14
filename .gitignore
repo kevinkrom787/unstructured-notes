@@ -1,0 +1,28 @@
+# Chrome Extension
+*.pem
+*.crx
+*.zip
+
+# macOS
+.DS_Store
+.AppleDouble
+.LSOverride
+
+# Editor
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+
+# Logs
+*.log
+npm-debug.log*
+
+# User data
+*.db
+*.sqlite
+
+# Temporary files
+.tmp/
+temp/

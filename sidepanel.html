@@ -1,0 +1,259 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Todo List</title>
+  <link rel="stylesheet" href="sidepanel.css">
+</head>
+<body>
+  <div class="container">
+    <!-- View Switcher -->
+    <div class="view-switcher">
+      <button id="viewTodos" class="view-tab active">📋 Todos</button>
+      <button id="viewNotes" class="view-tab">📞 Call Notes</button>
+    </div>
+
+    <!-- Todos View -->
+    <div id="todosView">
+      <!-- Header with progress stats -->
+      <header class="header">
+        <div class="header-top">
+          <h1 class="title">Todos</h1>
+          <div class="header-controls">
+          <button id="soundToggle" class="icon-btn" title="Toggle sound">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor">
+              <path d="M6 5l-3 2H1v2h2l3 2V5zM11 4c1 1 1.5 2 1.5 4s-.5 3-1.5 4" stroke-width="1.5" stroke-linecap="round"/>
+            </svg>
+          </button>
+          <button id="darkModeToggle" class="icon-btn" title="Toggle dark mode">
+            <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor">
+              <path d="M8 1v1M8 14v1M3.5 3.5l.7.7M11.8 11.8l.7.7M1 8h1M14 8h1M3.5 12.5l.7-.7M11.8 4.2l.7-.7" stroke-width="1.5" stroke-linecap="round"/>
+              <circle cx="8" cy="8" r="3" stroke-width="1.5"/>
+            </svg>
+          </button>
+        </div>
+      </div>
+      <div class="stats">
+        <span class="stat-item">
+          <span class="stat-label">Today</span>
+          <span id="todayCount" class="stat-value">0</span>
+        </span>
+        <span class="stat-item">
+          <span class="stat-label">Total</span>
+          <span id="completedCount" class="stat-value">0</span>
+        </span>
+        <button id="exportBtn" class="export-btn" title="Export Teradata to Slack">📊 Export</button>
+        <button id="categoriesBtn" class="categories-btn" title="Edit categories">⚙️ Categories</button>
+        <button id="clearCompleted" class="clear-btn" title="Clear completed tasks older than 7 days">Clear old</button>
+      </div>
+
+      <!-- Filter tabs -->
+      <div class="filter-tabs">
+        <button class="filter-tab active" data-filter="all">All</button>
+        <button class="filter-tab" data-filter="pinned">Pinned</button>
+        <button class="filter-tab" data-filter="recent">Recent</button>
+        <div class="filter-divider"></div>
+        <div id="categoryFilterTabs"></div>
+      </div>
+    </header>
+
+    <!-- Input Section -->
+    <div class="input-section">
+      <div class="input-container">
+        <textarea
+          id="todoInput"
+          class="todo-input"
+          placeholder="What needs to be done?"
+          autocomplete="off"
+          rows="1"
+        ></textarea>
+        <button id="pinBtn" class="btn btn-pin" title="Add as pinned (daily task)">
+          <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor">
+            <path d="M8 2v6M5 5l3-3 3 3M8 8v6M6 14h4" stroke-width="1.5" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+        </button>
+        <button id="addBtn" class="btn btn-add" title="Add todo">
+          <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor">
+            <path d="M10 5v10M5 10h10" stroke-width="2" stroke-linecap="round"/>
+          </svg>
+        </button>
+      </div>
+      <div class="category-selector">
+        <select id="categorySelect" class="category-dropdown">
+          <option value="">No category</option>
+        </select>
+      </div>
+    </div>
+
+    <!-- Undo notification -->
+    <div id="undoNotification" class="undo-notification hidden">
+      <span id="undoMessage">Todo deleted</span>
+      <button id="undoBtn" class="undo-btn">Undo</button>
+    </div>
+
+    <!-- Todo List -->
+    <ul id="todoList" class="todo-list"></ul>
+
+    <!-- Empty State -->
+    <div id="emptyState" class="empty-state">
+      <svg width="64" height="64" viewBox="0 0 64 64" fill="none" stroke="currentColor">
+        <circle cx="32" cy="32" r="30" stroke-width="2"/>
+        <path d="M20 32h24M32 20v24" stroke-width="2" stroke-linecap="round"/>
+      </svg>
+      <p>No todos yet</p>
+      <p class="empty-subtitle">Try adding common tasks:</p>
+      <div class="empty-suggestions">
+        <button class="suggestion-btn" data-text="Outbound prospecting - 45 min">📞 Prospecting</button>
+        <button class="suggestion-btn" data-text="Review emails">📧 Emails</button>
+        <button class="suggestion-btn" data-text="Daily standup">💬 Standup</button>
+      </div>
+    </div>
+
+    <!-- Pomodoro Timer Section -->
+    <div id="timerSection" class="timer-section">
+      <button id="toggleTimer" class="toggle-timer" title="Hide timer">
+        <svg width="16" height="16" viewBox="0 0 16 16" fill="none" stroke="currentColor">
+          <path d="M2 8h12" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </button>
+
+      <h3 class="timer-title">Focus Timer</h3>
+
+      <!-- Timer Display with Progress Circle -->
+      <div class="timer-display-container">
+        <svg class="timer-progress" viewBox="0 0 120 120">
+          <circle class="timer-progress-bg" cx="60" cy="60" r="54"/>
+          <circle id="timerProgressCircle" class="timer-progress-bar" cx="60" cy="60" r="54"/>
+        </svg>
+        <div class="timer-display">
+          <span id="timerDisplay" class="timer-time">25:00</span>
+          <span id="timerStatus" class="timer-status">Ready to focus</span>
+        </div>
+      </div>
+
+      <!-- Duration Presets -->
+      <div class="timer-presets">
+        <button class="preset-btn" data-duration="15">15m</button>
+        <button class="preset-btn active" data-duration="25">25m</button>
+        <button class="preset-btn" data-duration="45">45m</button>
+      </div>
+
+      <!-- Timer Controls -->
+      <div class="timer-controls">
+        <button id="timerStart" class="timer-btn timer-btn-primary">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="currentColor">
+            <path d="M8 5v14l11-7z"/>
+          </svg>
+          <span>Start</span>
+        </button>
+        <button id="timerReset" class="timer-btn timer-btn-secondary">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" stroke-width="2" stroke-linecap="round"/>
+            <path d="M3 3v5h5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          <span>Reset</span>
+        </button>
+      </div>
+
+      <!-- Sessions Counter -->
+      <div class="timer-sessions">
+        <span class="sessions-label">Sessions today:</span>
+        <span id="sessionsCount" class="sessions-count">0</span>
+      </div>
+    </div>
+    <button id="showTimer" class="show-timer hidden" title="Show timer">
+      Show focus timer 🍅
+    </button>
+    </div>
+    <!-- End Todos View -->
+
+    <!-- Call Notes View -->
+    <div id="notesView" class="notes-view hidden">
+      <div class="notes-header">
+        <h2 class="notes-title">📞 Customer Call Notes</h2>
+        <p class="notes-subtitle">Template optimized for LLM post-processing</p>
+      </div>
+
+      <div class="notes-actions">
+        <button id="copyNotesBtn" class="notes-btn notes-btn-primary">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <rect x="9" y="9" width="13" height="13" rx="2" ry="2" stroke-width="2"/>
+            <path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1" stroke-width="2"/>
+          </svg>
+          Copy Notes
+        </button>
+        <button id="resetNotesBtn" class="notes-btn notes-btn-secondary">
+          <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor">
+            <path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8" stroke-width="2" stroke-linecap="round"/>
+            <path d="M3 3v5h5" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+          </svg>
+          Reset Template
+        </button>
+      </div>
+
+      <textarea id="callNotesTextarea" class="call-notes-textarea" placeholder="Loading template..."></textarea>
+    </div>
+    <!-- End Call Notes View -->
+  </div>
+
+  <!-- Confetti Canvas for celebration effect -->
+  <canvas id="confettiCanvas" class="confetti-canvas"></canvas>
+
+  <!-- Categories Modal -->
+  <div id="categoriesModalOverlay" class="modal-overlay hidden"></div>
+  <div id="categoriesModal" class="categories-modal hidden">
+    <div class="modal-header">
+      <h3 class="modal-title">⚙️ Edit Categories</h3>
+      <button id="categoriesCloseBtn" class="modal-close-btn">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor">
+          <path d="M5 5l10 10M15 5l-10 10" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div id="categoriesEditList" class="categories-edit-list"></div>
+    </div>
+    <div class="modal-footer">
+      <button id="categoriesCancelBtn" class="modal-btn modal-btn-secondary">Cancel</button>
+      <button id="categoriesSaveBtn" class="modal-btn modal-btn-primary">Save Changes</button>
+    </div>
+  </div>
+
+  <!-- Export Modal -->
+  <div id="exportModalOverlay" class="modal-overlay hidden"></div>
+  <div id="exportModal" class="export-modal hidden">
+    <div class="modal-header">
+      <h3 class="modal-title">📊 Export to Slack</h3>
+      <button id="exportCloseBtn" class="modal-close-btn">
+        <svg width="20" height="20" viewBox="0 0 20 20" fill="none" stroke="currentColor">
+          <path d="M5 5l10 10M15 5l-10 10" stroke-width="2" stroke-linecap="round"/>
+        </svg>
+      </button>
+    </div>
+    <div class="modal-body">
+      <div class="export-options">
+        <label class="export-option">
+          <input type="checkbox" id="exportIncludeCompleted" checked>
+          <span>Include completed tasks</span>
+        </label>
+        <label class="export-option">
+          <input type="checkbox" id="exportIncludeActive" checked>
+          <span>Include active tasks</span>
+        </label>
+        <label class="export-option">
+          <input type="checkbox" id="exportIncludePinned" checked>
+          <span>Include pinned tasks</span>
+        </label>
+      </div>
+      <textarea id="exportPreview" class="export-preview" readonly></textarea>
+    </div>
+    <div class="modal-footer">
+      <button id="exportCancelBtn" class="modal-btn modal-btn-secondary">Cancel</button>
+      <button id="exportCopyBtn" class="modal-btn modal-btn-primary">Copy to Clipboard</button>
+    </div>
+  </div>
+
+  <script src="sidepanel.js"></script>
+</body>
+</html>
